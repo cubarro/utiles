@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Torta Casera Esponjosa — Guía Interactiva de Repostería</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuentes de Google: Playfair Display (títulos elegantes) e Inter (lectura clara) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FFFDF9',
+              100: '#FAF4EA',
+              200: '#F2E6D3',
+              300: '#E5D0B1',
+            },
+            cocoa: {
+              50: '#F6F1EE',
+              100: '#E7DBD3',
+              500: '#8C624A',
+              700: '#5A3B2A',
+              800: '#3D261B',
+              900: '#241610',
+              950: '#180E0A',
+            },
+            amberwarm: {
+              400: '#F0A854',
+              500: '#D9822B',
+              600: '#B86619',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Garantizar mobile-first sin desbordamiento horizontal */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    /* Estilos suaves personalizados para el anillo del temporizador y transiciones */
+    .timer-ring-circle {
+      transition: stroke-dashoffset 0.6s linear;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    .step-fade {
+      animation: fadeIn 0.28s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Ajustes finos para pantallas pequeñas */
+    @media (max-width: 639px) {
+      .touch-target {
+        min-height: 44px;
+        min-width: 44px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-cream-100 text-cocoa-900 dark:bg-cocoa-950 dark:text-cream-100 font-sans antialiased transition-colors duration-300 min-h-screen flex flex-col">
+
+  <!-- Barra superior fija con controles rápidos -->
+  <header class="sticky top-0 z-30 bg-cream-50/90 dark:bg-cocoa-900/90 backdrop-blur-md border-b border-cream-300/70 dark:border-cocoa-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-amberwarm-500/15 text-amberwarm-600 dark:text-amberwarm-400 shrink-0" aria-hidden="true">
+          <!-- Ícono SVG de torta -->
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0-3c1.1 0 2 .9 2 2m-2-2c-1.1 0-2 .9-2 2M4 11h16v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8zm0 0c0-1.66 1.34-3 3-3h10c1.66 0 3 1.34 3 3M4 15c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 2-1 2.5 0" />
+          </svg>
+        </span>
+        <span class="font-serif font-bold text-lg sm:text-xl truncate">Torta Casera Esponjosa</span>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Botón Screen Wake Lock -->
+        <button
+          id="wakeLockBtn"
+          type="button"
+          class="touch-target inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-cream-300 dark:border-cocoa-700 bg-cream-100 dark:bg-cocoa-800 hover:bg-cream-200 dark:hover:bg-cocoa-700 transition-colors"
+          title="Mantener la pantalla encendida mientras cocinas"
+          aria-pressed="false"
+        >
+          <svg id="wakeLockIcon" class="w-4 h-4 text-cocoa-500 dark:text-cream-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <span class="hidden sm:inline" id="wakeLockText">Pantalla activa</span>
+        </button>
+
+        <!-- Botón Modo Claro / Oscuro -->
+        <button
+          id="themeToggle"
+          type="button"
+          class="touch-target inline-flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-xl border border-cream-300 dark:border-cocoa-700 bg-cream-100 dark:bg-cocoa-800 hover:bg-cream-200 dark:hover:bg-cocoa-700 transition-colors"
+          aria-label="Cambiar modo claro u oscuro"
+          title="Cambiar tema"
+        >
+          <!-- Sol (oscuro) -->
+          <svg class="w-4 h-4 hidden dark:block text-amberwarm-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Luna (claro) -->
+          <svg class="w-4 h-4 block dark:hidden text-cocoa-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 flex-1 space-y-6 sm:space-y-8">
+
+    <!-- Encabezado editorial de la receta -->
+    <section class="relative overflow-hidden rounded-3xl bg-cream-50 dark:bg-cocoa-900 border border-cream-300/70 dark:border-cocoa-800 p-6 sm:p-8 shadow-sm">
+      <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div class="space-y-3 max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-amberwarm-500/15 text-amberwarm-600 dark:text-amberwarm-400">
+            Receta Artesanal Clásica
+          </span>
+          <h1 class="font-serif text-3xl sm:text-5xl font-bold leading-tight text-cocoa-900 dark:text-cream-50">
+            Torta Casera Esponjosa
+          </h1>
+          <p class="text-sm sm:text-base text-cocoa-700 dark:text-cream-300 leading-relaxed">
+            Suave, alta y con miga húmeda perfecta para acompañar el café o decorar a tu gusto.
+            Ajusta las porciones, elige tus ingredientes y sigue la guía paso a paso con temporizador integrado.
+          </p>
+        </div>
+
+        <!-- Datos rápidos -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 shrink-0 w-full md:w-auto">
+          <div class="rounded-2xl bg-cream-100 dark:bg-cocoa-800/80 border border-cream-200 dark:border-cocoa-700 px-3 py-2.5 text-center">
+            <div class="text-[11px] sm:text-xs text-cocoa-500 dark:text-cream-300/80 font-medium">Huevos</div>
+            <div id="heroScaleBadge" class="text-sm sm:text-base font-bold text-amberwarm-600 dark:text-amberwarm-400">5</div>
+          </div>
+          <div class="rounded-2xl bg-cream-100 dark:bg-cocoa-800/80 border border-cream-200 dark:border-cocoa-700 px-3 py-2.5 text-center">
+            <div class="text-[11px] sm:text-xs text-cocoa-500 dark:text-cream-300/80 font-medium">Horno</div>
+            <div class="text-sm sm:text-base font-bold text-cocoa-900 dark:text-cream-50">180 °C</div>
+          </div>
+          <div class="rounded-2xl bg-cream-100 dark:bg-cocoa-800/80 border border-cream-200 dark:border-cocoa-700 px-3 py-2.5 text-center">
+            <div class="text-[11px] sm:text-xs text-cocoa-500 dark:text-cream-300/80 font-medium">Tiempo</div>
+            <div class="text-sm sm:text-base font-bold text-cocoa-900 dark:text-cream-50">60–80 m</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel de configuración: Escalador por huevos y Sustituciones -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+      <!-- Escalador dinámico por cantidad de huevos -->
+      <div class="rounded-3xl bg-cream-50 dark:bg-cocoa-900 border border-cream-300/70 dark:border-cocoa-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <h2 class="font-serif text-lg sm:text-xl font-bold">Escalador por huevos</h2>
+            <span id="scaleValueLabel" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amberwarm-500/15 text-amberwarm-600 dark:text-amberwarm-400 whitespace-nowrap">5 huevos (Base)</span>
+          </div>
+          <p class="text-xs sm:text-sm text-cocoa-500 dark:text-cream-300/80">
+            Elige cuántos huevos tienes (1 a 12). Todo se recalcula en números enteros.
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Selector - / cantidad / + -->
+          <div class="flex items-center justify-between gap-3 p-1.5 rounded-2xl bg-cream-100 dark:bg-cocoa-800 border border-cream-200 dark:border-cocoa-700">
+            <button
+              type="button"
+              id="eggMinusBtn"
+              class="touch-target w-12 h-11 rounded-xl text-xl font-bold border border-cream-300 dark:border-cocoa-600 bg-cream-50 dark:bg-cocoa-900 hover:bg-cream-200 dark:hover:bg-cocoa-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              aria-label="Disminuir cantidad de huevos"
+            >−</button>
+            <div class="text-center flex-1">
+              <span id="eggCountDisplay" class="text-2xl sm:text-3xl font-bold tabular-nums text-cocoa-900 dark:text-cream-50">5</span>
+              <span id="eggUnitLabel" class="text-sm font-medium text-cocoa-500 dark:text-cream-300/80 ml-1">huevos</span>
+            </div>
+            <button
+              type="button"
+              id="eggPlusBtn"
+              class="touch-target w-12 h-11 rounded-xl text-xl font-bold border border-cream-300 dark:border-cocoa-600 bg-cream-50 dark:bg-cocoa-900 hover:bg-cream-200 dark:hover:bg-cocoa-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              aria-label="Aumentar cantidad de huevos"
+            >+</button>
+          </div>
+
+          <!-- Deslizador de 1 a 12 huevos -->
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-medium text-cocoa-500 dark:text-cream-300/80 w-5 text-center">1</span>
+            <input
+              id="eggRange"
+              type="range"
+              min="1"
+              max="12"
+              step="1"
+              value="5"
+              class="w-full accent-amberwarm-500 cursor-pointer h-2"
+              aria-label="Seleccionar cantidad de huevos de 1 a 12"
+            />
+            <span class="text-xs font-medium text-cocoa-500 dark:text-cream-300/80 w-5 text-center">12</span>
+          </div>
+
+          <!-- Indicador de rendimiento / molde estimado -->
+          <div class="rounded-2xl bg-amberwarm-500/10 border border-amberwarm-500/20 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <span class="font-semibold text-amberwarm-600 dark:text-amberwarm-400">Molde estimado:</span>
+            <span id="panEstimateText" class="font-medium text-cocoa-800 dark:text-cream-100 text-right">Redondo 22–24 cm (~12 porciones)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selector interactivo de sustituciones -->
+      <div class="rounded-3xl bg-cream-50 dark:bg-cocoa-900 border border-cream-300/70 dark:border-cocoa-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
+        <div>
+          <h2 class="font-serif text-lg sm:text-xl font-bold mb-1">Sustituciones inteligentes</h2>
+          <p class="text-xs sm:text-sm text-cocoa-500 dark:text-cream-300/80">
+            Al cambiar una opción se actualizan los ingredientes y las instrucciones de preparación.
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <!-- Toggle Grasa -->
+          <div>
+            <span class="block text-xs font-semibold uppercase tracking-wider text-cocoa-500 dark:text-cream-300/80 mb-1.5">Materia grasa</span>
+            <div class="grid grid-cols-2 p-1 rounded-2xl bg-cream-100 dark:bg-cocoa-800 border border-cream-200 dark:border-cocoa-700" role="radiogroup" aria-label="Elegir entre aceite o mantequilla">
+              <button type="button" data-fat="oil" class="fat-btn touch-target py-2 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all">Aceite</button>
+              <button type="button" data-fat="butter" class="fat-btn touch-target py-2 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all">Mantequilla</button>
+            </div>
+          </div>
+
+          <!-- Toggle Líquido -->
+          <div>
+            <span class="block text-xs font-semibold uppercase tracking-wider text-cocoa-500 dark:text-cream-300/80 mb-1.5">Líquido</span>
+            <div class="grid grid-cols-2 p-1 rounded-2xl bg-cream-100 dark:bg-cocoa-800 border border-cream-200 dark:border-cocoa-700" role="radiogroup" aria-label="Elegir entre leche o agua">
+              <button type="button" data-liquid="milk" class="liquid-btn touch-target py-2 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all">Leche</button>
+              <button type="button" data-liquid="water" class="liquid-btn touch-target py-2 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all">Agua</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid principal: Ingredientes + Preparación -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Columna izquierda: Checklist de ingredientes (Mise en place) -->
+      <div class="lg:col-span-5 rounded-3xl bg-cream-50 dark:bg-cocoa-900 border border-cream-300/70 dark:border-cocoa-800 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-serif text-xl sm:text-2xl font-bold">Ingredientes</h2>
+            <span id="ingredientsProgressText" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-cream-200/80 dark:bg-cocoa-800 text-cocoa-700 dark:text-cream-200">0 / 8 listos</span>
+          </div>
+          <!-- Barra de progreso Mise en place -->
+          <div class="w-full h-2.5 rounded-full bg-cream-200 dark:bg-cocoa-800 overflow-hidden" aria-label="Progreso de mise en place">
+            <div id="ingredientsProgressBar" class="h-full bg-amberwarm-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p class="text-xs text-cocoa-500 dark:text-cream-300/80">
+            Toca cada ingrediente para marcarlo como listo (<em>mise en place</em>).
+          </p>
+        </div>
+
+        <ul id="ingredientsList" class="space-y-2.5">
+          <!-- Renderizado dinámicamente con JS -->
+        </ul>
+      </div>
+
+      <!-- Columna derecha: Modo Paso a Paso y Lista completa -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="rounded-3xl bg-cream-50 dark:bg-cocoa-900 border border-cream-300/70 dark:border-cocoa-800 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-serif text-xl sm:text-2xl font-bold">Preparación</h2>
+              <p id="stepsProgressText" class="text-xs text-cocoa-500 dark:text-cream-300/80">0 de 7 pasos completados</p>
+            </div>
+            <!-- Selector de vista: Enfoque (Paso a Paso) vs Lista completa -->
+            <div class="inline-flex p-1 rounded-xl bg-cream-100 dark:bg-cocoa-800 border border-cream-200 dark:border-cocoa-700">
+              <button type="button" id="viewFocusBtn" class="touch-target px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Paso a paso</button>
+              <button type="button" id="viewListBtn" class="touch-target px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Lista completa</button>
+            </div>
+          </div>
+
+          <!-- Vista Enfoque (ideal para leer en la cocina) -->
+          <div id="focusStepView" class="space-y-5">
+            <div class="rounded-2xl bg-cream-100/90 dark:bg-cocoa-800/70 border border-cream-200 dark:border-cocoa-700 p-5 sm:p-8 min-h-[200px] flex flex-col justify-between gap-6">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="focusStepNumber" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amberwarm-500 text-white">
+                  Paso 1 de 7
+                </span>
+                <button type="button" id="focusCompleteToggle" class="touch-target inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors">
+                  <span id="focusCompleteIcon"></span>
+                  <span id="focusCompleteText">Marcar listo</span>
+                </button>
+              </div>
+
+              <p id="focusStepText" class="step-fade text-xl sm:text-2xl font-medium leading-relaxed text-cocoa-900 dark:text-cream-50">
+                <!-- Texto del paso actual -->
+              </p>
+
+              <!-- Indicadores de puntos -->
+              <div id="focusStepDots" class="flex items-center gap-1.5 pt-2">
+                <!-- Generados por JS -->
+              </div>
+            </div>
+
+            <!-- Navegación Anterior / Siguiente -->
+            <div class="flex items-center justify-between gap-3">
+              <button type="button" id="prevStepBtn" class="touch-target flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-sm font-semibold border border-cream-300 dark:border-cocoa-700 bg-cream-100 dark:bg-cocoa-800 hover:bg-cream-200 dark:hover:bg-cocoa-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                ← Anterior
+              </button>
+              <button type="button" id="nextStepBtn" class="touch-target flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-sm font-semibold bg-amberwarm-500 hover:bg-amberwarm-600 text-white shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                Siguiente →
+              </button>
+            </div>
+          </div>
+
+          <!-- Vista Lista completa -->
+          <div id="listStepView" class="hidden space-y-3">
+            <ol id="stepsList" class="space-y-3">
+              <!-- Renderizado dinámicamente -->
+            </ol>
+          </div>
+        </div>
+
+        <!-- Temporizador de horno integrado -->
+        <div class="rounded-3xl bg-cream-50 dark:bg-cocoa-900 border border-cream-300/70 dark:border-cocoa-800 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row items-center gap-6">
+            <!-- Anillo visual del temporizador -->
+            <div class="relative w-40 h-40 shrink-0 flex items-center justify-center">
+              <svg class="w-full h-full" viewBox="0 0 120 120" aria-hidden="true">
+                <circle
+                  cx="60" cy="60" r="52"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="8"
+                  class="text-cream-200 dark:text-cocoa-800"
+                />
+                <circle
+                  id="timerProgressCircle"
+                  cx="60" cy="60" r="52"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="8"
+                  stroke-linecap="round"
+                  class="timer-ring-circle text-amberwarm-500"
+                />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span id="timerDisplay" class="font-mono text-2xl sm:text-3xl font-bold tracking-tight">60:00</span>
+                <span id="timerStatus" class="text-[11px] font-medium uppercase tracking-wider text-cocoa-500 dark:text-cream-300/80 mt-0.5">180°C • Listo</span>
+              </div>
+            </div>
+
+            <!-- Controles del temporizador -->
+            <div class="flex-1 w-full space-y-4 text-center sm:text-left">
+              <div>
+                <h2 class="font-serif text-xl sm:text-2xl font-bold">Temporizador de horno</h2>
+                <p class="text-xs sm:text-sm text-cocoa-500 dark:text-cream-300/80">
+                  Elige la duración sugerida (180°C). Sonará una alarma suave al terminar.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+                <button type="button" data-minutes="60" class="preset-btn touch-target px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all">60 min</button>
+                <button type="button" data-minutes="70" class="preset-btn touch-target px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all">70 min</button>
+                <button type="button" data-minutes="80" class="preset-btn touch-target px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all">80 min</button>
+              </div>
+
+              <div class="flex flex-wrap justify-center sm:justify-start gap-2.5">
+                <button type="button" id="timerStartPauseBtn" class="touch-target px-5 py-2.5 rounded-xl text-sm font-semibold bg-amberwarm-500 hover:bg-amberwarm-600 text-white shadow-sm transition-colors">
+                  Iniciar horno
+                </button>
+                <button type="button" id="timerResetBtn" class="touch-target px-4 py-2.5 rounded-xl text-sm font-semibold border border-cream-300 dark:border-cocoa-700 bg-cream-100 dark:bg-cocoa-800 hover:bg-cream-200 dark:hover:bg-cocoa-700 transition-colors">
+                  Reiniciar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Acción para reiniciar toda la preparación -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 pb-4 border-t border-cream-300/60 dark:border-cocoa-800">
+      <p class="text-xs text-cocoa-500 dark:text-cream-300/70 text-center sm:text-left">
+        Tu progreso se guarda automáticamente en este dispositivo.
+      </p>
+      <button
+        id="resetAllBtn"
+        type="button"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        Reiniciar preparación
+      </button>
+    </div>
+  </main>
+
+  <!-- Notificación Toast (sin alert()) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="px-4 py-2.5 rounded-2xl bg-cocoa-900 dark:bg-cream-50 text-cream-50 dark:text-cocoa-900 text-xs sm:text-sm font-medium shadow-lg flex items-center gap-2">
+      <span id="toastMessage"></span>
+    </div>
+  </div>
+
+  <!-- Modal de confirmación personalizado (sin confirm()) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-cocoa-950/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="w-full max-w-sm rounded-3xl bg-cream-50 dark:bg-cocoa-900 border border-cream-300 dark:border-cocoa-700 p-6 shadow-xl space-y-4">
+      <h3 id="confirmTitle" class="font-serif text-xl font-bold">¿Reiniciar preparación?</h3>
+      <p class="text-sm text-cocoa-700 dark:text-cream-300">
+        Se desmarcarán todos los ingredientes, los pasos completados y se reiniciará el temporizador a 60 minutos.
+      </p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold border border-cream-300 dark:border-cocoa-700 hover:bg-cream-100 dark:hover:bg-cocoa-800 transition-colors">
+          Cancelar
+        </button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white transition-colors">
+          Sí, reiniciar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de alarma del temporizador -->
+  <div id="alarmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-cocoa-950/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm rounded-3xl bg-cream-50 dark:bg-cocoa-900 border border-amberwarm-400 p-6 shadow-2xl text-center space-y-4">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-amberwarm-500/20 text-amberwarm-600 dark:text-amberwarm-400 flex items-center justify-center">
+        <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <h3 class="font-serif text-2xl font-bold">¡Tiempo de horno cumplido!</h3>
+      <p class="text-sm text-cocoa-700 dark:text-cream-300">
+        Revisa tu torta insertando un palillo en el centro: si sale limpio, ya está lista.
+      </p>
+      <button id="closeAlarmBtn" type="button" class="w-full py-3 rounded-xl text-sm font-semibold bg-amberwarm-500 hover:bg-amberwarm-600 text-white transition-colors">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ============================================================
+      // 1. ESTADO Y CONSTANTES DE LA RECETA
+      // ============================================================
+      const STORAGE_KEY = 'torta_casera_esponjosa_v1';
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 52; // r = 52 en el SVG
+
+      const defaultState = {
+        eggs: 5,
+        fat: 'oil',          // 'oil' | 'butter'
+        liquid: 'milk',      // 'milk' | 'water'
+        checkedIngredients: {},
+        completedSteps: {},
+        activeStep: 0,
+        stepView: 'focus',   // 'focus' | 'list'
+        timerPresetMin: 60,
+        timerRemainingSec: 60 * 60,
+        darkMode: null,      // null => usa preferencia del sistema
+      };
+
+      let state = loadState();
+      let timerInterval = null;
+      let timerRunning = false;
+      let wakeLockSentinel = null;
+      let toastTimeout = null;
+
+      // ============================================================
+      // 2. UTILIDADES DE PERSISTENCIA Y FORMATO
+      // ============================================================
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultState };
+          return { ...defaultState, ...JSON.parse(raw) };
+        } catch (err) {
+          console.warn('No se pudo leer localStorage:', err);
+          return { ...defaultState };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('No se pudo guardar en localStorage:', err);
+        }
+      }
+
+      // Redondea siempre a número entero para facilitar el pesado en cocina
+      function roundInt(value) {
+        return Math.round(value);
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        const msg = document.getElementById('toastMessage');
+        msg.textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2800);
+      }
+
+      function getPanEstimate(eggs) {
+        if (eggs <= 2) return 'Molde 14–16 cm (~4 porciones)';
+        if (eggs <= 4) return 'Molde 18–20 cm (~8 porciones)';
+        if (eggs <= 6) return 'Redondo 22–24 cm (~12 porciones)';
+        if (eggs <= 8) return 'Redondo 26–28 cm (~16 porciones)';
+        if (eggs <= 10) return 'Molde 28–30 cm o 2 medianos (~22 porciones)';
+        return '2 moldes de 24–26 cm (~28 porciones)';
+      }
+
+      function formatTime(totalSeconds) {
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = totalSeconds % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      // ============================================================
+      // 3. DATOS DINÁMICOS (INGREDIENTES Y PASOS)
+      // ============================================================
+      function getIngredients() {
+        const eggs = state.eggs;
+        const s = eggs / 5;
+        const isButter = state.fat === 'butter';
+        const isWater = state.liquid === 'water';
+
+        const saltPinches = Math.max(1, roundInt(1 * s));
+
+        return [
+          {
+            id: 'flour',
+            name: 'Harina de trigo',
+            note: 'para tamizar',
+            qty: `${roundInt(500 * s)} g`,
+          },
+          {
+            id: 'sugar',
+            name: 'Azúcar',
+            note: '',
+            qty: `${roundInt(400 * s)} g`,
+          },
+          {
+            id: 'eggs',
+            name: eggs === 1 ? 'Huevo' : 'Huevos',
+            note: 'a temperatura ambiente',
+            qty: `${eggs}`,
+          },
+          {
+            id: 'bakingPowder',
+            name: 'Polvo de hornear',
+            note: '',
+            qty: `${roundInt(10 * s)} g`,
+          },
+          {
+            id: 'liquid',
+            name: isWater ? 'Agua' : 'Leche',
+            note: isWater ? 'opción seleccionada' : 'opción clásica',
+            qty: `${roundInt(240 * s)} ml`,
+          },
+          {
+            id: 'fat',
+            name: isButter ? 'Mantequilla' : 'Aceite',
+            note: isButter ? 'derretida y tibia o muy suave' : 'vegetal neutro',
+            qty: isButter ? `${roundInt(300 * s)} g` : `${roundInt(240 * s)} ml`,
+          },
+          {
+            id: 'salt',
+            name: 'Sal',
+            note: 'para realzar el sabor',
+            qty: saltPinches === 1 ? '1 pizca' : `${saltPinches} pizcas`,
+          },
+          {
+            id: 'vanilla',
+            name: 'Esencia de vainilla',
+            note: 'siempre a tu gusto',
+            qty: 'Al gusto',
+          },
+        ];
+      }
+
+      function getSteps() {
+        const eggs = state.eggs;
+        const s = eggs / 5;
+        const isButter = state.fat === 'butter';
+        const liquidWord = state.liquid === 'water' ? 'agua' : 'leche';
+
+        const flourQty = `${roundInt(500 * s)} g`;
+        const sugarQty = `${roundInt(400 * s)} g`;
+        const eggsQty = eggs === 1 ? '1 huevo' : `${eggs} huevos`;
+        const bpQty = `${roundInt(10 * s)} g`;
+        const liquidQty = `${roundInt(240 * s)} ml`;
+        const fatQty = isButter ? `${roundInt(300 * s)} g de mantequilla` : `${roundInt(240 * s)} ml de aceite`;
+        const saltPinches = Math.max(1, roundInt(1 * s));
+        const saltQty = saltPinches === 1 ? '1 pizca de sal' : `${saltPinches} pizcas de sal`;
+
+        return [
+          `Batir ${eggsQty} y ${sugarQty} de azúcar a velocidad máxima hasta que la mezcla se ponga blanca y espesa.`,
+          isButter
+            ? `Agregar los ${fatQty} (suave o derretida y tibia) poco a poco, por partes, para que no se baje la mezcla.`
+            : `Agregar los ${fatQty} poco a poco, por partes, para que no se baje la mezcla.`,
+          'Agregar la vainilla al gusto.',
+          `Agregar ${saltQty}.`,
+          `Agregar los ${flourQty} de harina tamizada, los ${bpQty} de polvo de hornear y los ${liquidQty} de ${liquidWord} e integrar bien.`,
+          'Llevar la mezcla a un molde previamente engrasado y enharinado.',
+          'Hornear por 60 a 80 minutos a 180°C (hasta que al insertar un palillo salga limpio).',
+        ];
+      }
+
+      // ============================================================
+      // 4. RENDERIZADO DE LA INTERFAZ
+      // ============================================================
+      function applyTheme() {
+        const html = document.documentElement;
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const useDark = state.darkMode !== null ? state.darkMode : prefersDark;
+        html.classList.toggle('dark', useDark);
+      }
+
+      function renderControls() {
+        // Escala por huevos
+        const eggs = state.eggs;
+        const label = eggs === 5 ? '5 huevos (Base)' : `${eggs} ${eggs === 1 ? 'huevo' : 'huevos'}`;
+        document.getElementById('scaleValueLabel').textContent = label;
+        document.getElementById('heroScaleBadge').textContent = `${eggs}`;
+        document.getElementById('eggCountDisplay').textContent = `${eggs}`;
+        document.getElementById('eggUnitLabel').textContent = eggs === 1 ? 'huevo' : 'huevos';
+        document.getElementById('eggRange').value = eggs;
+        document.getElementById('eggMinusBtn').disabled = eggs <= 1;
+        document.getElementById('eggPlusBtn').disabled = eggs >= 12;
+        document.getElementById('panEstimateText').textContent = getPanEstimate(eggs);
+
+        // Grasa
+        document.querySelectorAll('.fat-btn').forEach((btn) => {
+          const active = btn.dataset.fat === state.fat;
+          btn.className = active
+            ? 'fat-btn touch-target py-2 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold bg-cream-50 dark:bg-cocoa-900 text-amberwarm-600 dark:text-amberwarm-400 shadow-sm transition-all'
+            : 'fat-btn touch-target py-2 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold text-cocoa-600 dark:text-cream-300/80 hover:text-cocoa-900 dark:hover:text-cream-50 transition-all';
+        });
+
+        // Líquido
+        document.querySelectorAll('.liquid-btn').forEach((btn) => {
+          const active = btn.dataset.liquid === state.liquid;
+          btn.className = active
+            ? 'liquid-btn touch-target py-2 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold bg-cream-50 dark:bg-cocoa-900 text-amberwarm-600 dark:text-amberwarm-400 shadow-sm transition-all'
+            : 'liquid-btn touch-target py-2 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold text-cocoa-600 dark:text-cream-300/80 hover:text-cocoa-900 dark:hover:text-cream-50 transition-all';
+        });
+      }
+
+      function renderIngredients() {
+        const ingredients = getIngredients();
+        const list = document.getElementById('ingredientsList');
+        list.innerHTML = '';
+
+        let checkedCount = 0;
+
+        ingredients.forEach((item) => {
+          const isChecked = !!state.checkedIngredients[item.id];
+          if (isChecked) checkedCount++;
+
+          const li = document.createElement('li');
+          const label = document.createElement('label');
+          label.className = `flex items-center gap-3.5 p-3 sm:p-3.5 rounded-2xl border cursor-pointer transition-all select-none ${
+            isChecked
+              ? 'bg-cream-100/70 dark:bg-cocoa-800/40 border-cream-200 dark:border-cocoa-800 opacity-75'
+              : 'bg-cream-50 dark:bg-cocoa-900 border-cream-200 dark:border-cocoa-700 hover:border-amberwarm-400 dark:hover:border-amberwarm-500/70'
+          }`;
+
+          label.innerHTML = `
+            <input type="checkbox" class="sr-only" ${isChecked ? 'checked' : ''} data-id="${item.id}" />
+            <span class="w-6 h-6 rounded-lg shrink-0 flex items-center justify-center border-2 transition-colors ${
+              isChecked
+                ? 'bg-amberwarm-500 border-amberwarm-500 text-white'
+                : 'border-cream-300 dark:border-cocoa-600 bg-white dark:bg-cocoa-800'
+            }">
+              ${isChecked ? '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+            </span>
+            <div class="flex-1 min-w-0">
+              <div class="font-medium text-sm sm:text-base ${isChecked ? 'line-through text-cocoa-500 dark:text-cream-300/60' : 'text-cocoa-900 dark:text-cream-50'}">
+                ${item.name}
+              </div>
+              ${item.note ? `<div class="text-xs text-cocoa-500 dark:text-cream-300/70">${item.note}</div>` : ''}
+            </div>
+            <span class="shrink-0 font-bold text-sm sm:text-base tabular-nums ${isChecked ? 'line-through text-cocoa-400 dark:text-cream-300/50' : 'text-amberwarm-600 dark:text-amberwarm-400'}">
+              ${item.qty}
+            </span>
+          `;
+
+          label.querySelector('input').addEventListener('change', (e) => {
+            state.checkedIngredients[item.id] = e.target.checked;
+            saveState();
+            renderIngredients();
+          });
+
+          li.appendChild(label);
+          list.appendChild(li);
+        });
+
+        const total = ingredients.length;
+        const pct = Math.round((checkedCount / total) * 100);
+        document.getElementById('ingredientsProgressText').textContent = `${checkedCount} / ${total} listos`;
+        document.getElementById('ingredientsProgressBar').style.width = `${pct}%`;
+      }
+
+      function renderSteps() {
+        const steps = getSteps();
+        const total = steps.length;
+        if (state.activeStep >= total) state.activeStep = total - 1;
+        if (state.activeStep < 0) state.activeStep = 0;
+
+        const completedCount = steps.filter((_, idx) => !!state.completedSteps[idx]).length;
+        document.getElementById('stepsProgressText').textContent = `${completedCount} de ${total} pasos completados`;
+
+        // Toggle vista Enfoque / Lista
+        const isFocus = state.stepView === 'focus';
+        document.getElementById('focusStepView').classList.toggle('hidden', !isFocus);
+        document.getElementById('listStepView').classList.toggle('hidden', isFocus);
+
+        document.getElementById('viewFocusBtn').className = isFocus
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-cream-50 dark:bg-cocoa-900 text-amberwarm-600 dark:text-amberwarm-400 shadow-sm transition-all'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-cocoa-600 dark:text-cream-300/80 transition-all';
+        document.getElementById('viewListBtn').className = !isFocus
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-cream-50 dark:bg-cocoa-900 text-amberwarm-600 dark:text-amberwarm-400 shadow-sm transition-all'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-cocoa-600 dark:text-cream-300/80 transition-all';
+
+        // Vista enfoque
+        const idx = state.activeStep;
+        const isDone = !!state.completedSteps[idx];
+        document.getElementById('focusStepNumber').textContent = `Paso ${idx + 1} de ${total}`;
+        const stepTextEl = document.getElementById('focusStepText');
+        stepTextEl.classList.remove('step-fade');
+        void stepTextEl.offsetWidth; // reinicia animación
+        stepTextEl.classList.add('step-fade');
+        stepTextEl.textContent = steps[idx];
+
+        const toggleBtn = document.getElementById('focusCompleteToggle');
+        const toggleIcon = document.getElementById('focusCompleteIcon');
+        const toggleText = document.getElementById('focusCompleteText');
+        if (isDone) {
+          toggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-emerald-600 bg-emerald-600 text-white transition-colors';
+          toggleIcon.textContent = '✓';
+          toggleText.textContent = 'Completado';
+        } else {
+          toggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-cream-300 dark:border-cocoa-600 bg-cream-50 dark:bg-cocoa-900 text-cocoa-800 dark:text-cream-100 hover:border-amberwarm-500 transition-colors';
+          toggleIcon.textContent = '○';
+          toggleText.textContent = 'Marcar listo';
+        }
+
+        // Puntos de progreso
+        const dots = document.getElementById('focusStepDots');
+        dots.innerHTML = '';
+        steps.forEach((_, i) => {
+          const dotBtn = document.createElement('button');
+          dotBtn.type = 'button';
+          dotBtn.title = `Ir al paso ${i + 1}`;
+          dotBtn.ariaLabel = `Ir al paso ${i + 1}`;
+          const done = !!state.completedSteps[i];
+          const current = i === idx;
+          dotBtn.className = `h-2 rounded-full transition-all ${
+            current
+              ? 'w-7 bg-amberwarm-500'
+              : done
+              ? 'w-2.5 bg-emerald-500'
+              : 'w-2.5 bg-cream-300 dark:bg-cocoa-600 hover:bg-amberwarm-400'
+          }`;
+          dotBtn.addEventListener('click', () => {
+            state.activeStep = i;
+            saveState();
+            renderSteps();
+          });
+          dots.appendChild(dotBtn);
+        });
+
+        document.getElementById('prevStepBtn').disabled = idx === 0;
+        document.getElementById('nextStepBtn').disabled = idx === total - 1;
+
+        // Vista lista completa
+        const listEl = document.getElementById('stepsList');
+        listEl.innerHTML = '';
+        steps.forEach((text, i) => {
+          const done = !!state.completedSteps[i];
+          const li = document.createElement('li');
+          li.className = `flex items-start gap-3.5 p-4 rounded-2xl border cursor-pointer transition-all ${
+            done
+              ? 'bg-cream-100/70 dark:bg-cocoa-800/40 border-cream-200 dark:border-cocoa-800 opacity-75'
+              : 'bg-cream-50 dark:bg-cocoa-900 border-cream-200 dark:border-cocoa-700 hover:border-amberwarm-400'
+          }`;
+          li.innerHTML = `
+            <span class="w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-xs font-bold mt-0.5 transition-colors ${
+              done
+                ? 'bg-emerald-600 text-white'
+                : 'bg-amberwarm-500/15 text-amberwarm-600 dark:text-amberwarm-400'
+            }">${done ? '✓' : i + 1}</span>
+            <p class="text-sm sm:text-base leading-relaxed ${done ? 'line-through text-cocoa-500 dark:text-cream-300/60' : 'text-cocoa-900 dark:text-cream-50'}">
+              ${text}
+            </p>
+          `;
+          li.addEventListener('click', () => {
+            state.completedSteps[i] = !state.completedSteps[i];
+            saveState();
+            renderSteps();
+          });
+          listEl.appendChild(li);
+        });
+      }
+
+      // ============================================================
+      // 5. TEMPORIZADOR DE HORNO Y ALARMA WEB AUDIO API
+      // ============================================================
+      function playOvenAlarm() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          // 3 tonos suaves tipo campana de horno
+          [0, 0.45, 0.9].forEach((offset) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, now + offset);
+            gain.gain.setValueAtTime(0.001, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.25, now + offset + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.38);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.4);
+          });
+        } catch (err) {
+          console.warn('Web Audio API no disponible:', err);
+        }
+      }
+
+      function renderTimer() {
+        const totalSec = state.timerPresetMin * 60;
+        const remaining = Math.max(0, state.timerRemainingSec);
+        document.getElementById('timerDisplay').textContent = formatTime(remaining);
+
+        const circle = document.getElementById('timerProgressCircle');
+        circle.style.strokeDasharray = `${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`;
+        const progress = totalSec > 0 ? remaining / totalSec : 0;
+        circle.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
+
+        const statusEl = document.getElementById('timerStatus');
+        const startBtn = document.getElementById('timerStartPauseBtn');
+        if (remaining === 0) {
+          statusEl.textContent = '180°C • ¡Listo!';
+          startBtn.textContent = 'Iniciar horno';
+        } else if (timerRunning) {
+          statusEl.textContent = '180°C • Horneando';
+          startBtn.textContent = 'Pausar';
+        } else {
+          statusEl.textContent = '180°C • En pausa';
+          startBtn.textContent = remaining < totalSec ? 'Reanudar' : 'Iniciar horno';
+        }
+
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          const mins = parseInt(btn.dataset.minutes, 10);
+          const active = mins === state.timerPresetMin;
+          btn.className = active
+            ? 'preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-amberwarm-500 bg-amberwarm-500 text-white shadow-sm transition-all'
+            : 'preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-cream-300 dark:border-cocoa-700 bg-cream-100 dark:bg-cocoa-800 hover:bg-cream-200 dark:hover:bg-cocoa-700 transition-all';
+        });
+      }
+
+      function pauseTimer() {
+        timerRunning = false;
+        clearInterval(timerInterval);
+        timerInterval = null;
+        renderTimer();
+      }
+
+      function toggleTimer() {
+        if (timerRunning) {
+          pauseTimer();
+          return;
+        }
+        if (state.timerRemainingSec <= 0) {
+          state.timerRemainingSec = state.timerPresetMin * 60;
+        }
+        timerRunning = true;
+        renderTimer();
+        timerInterval = setInterval(() => {
+          state.timerRemainingSec = Math.max(0, state.timerRemainingSec - 1);
+          saveState();
+          renderTimer();
+          if (state.timerRemainingSec === 0) {
+            pauseTimer();
+            playOvenAlarm();
+            document.getElementById('alarmModal').classList.remove('hidden');
+            document.getElementById('alarmModal').classList.add('flex');
+          }
+        }, 1000);
+      }
+
+      // ============================================================
+      // 6. SCREEN WAKE LOCK API
+      // ============================================================
+      async function toggleWakeLock() {
+        const btn = document.getElementById('wakeLockBtn');
+        const icon = document.getElementById('wakeLockIcon');
+        const text = document.getElementById('wakeLockText');
+
+        if (!('wakeLock' in navigator)) {
+          showToast('Tu navegador no admite mantener la pantalla activa.');
+          return;
+        }
+
+        if (wakeLockSentinel) {
+          try {
+            await wakeLockSentinel.release();
+          } catch (_) {}
+          wakeLockSentinel = null;
+          btn.setAttribute('aria-pressed', 'false');
+          icon.classList.remove('text-amberwarm-500');
+          text.textContent = 'Pantalla activa';
+          showToast('Bloqueo de pantalla restaurado.');
+          return;
+        }
+
+        try {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          btn.setAttribute('aria-pressed', 'true');
+          icon.classList.add('text-amberwarm-500');
+          text.textContent = 'Encendida ✓';
+          showToast('La pantalla permanecerá encendida.');
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+            btn.setAttribute('aria-pressed', 'false');
+            icon.classList.remove('text-amberwarm-500');
+            text.textContent = 'Pantalla activa';
+          });
+        } catch (err) {
+          showToast('No se pudo activar la pantalla siempre encendida.');
+        }
+      }
+
+      // ============================================================
+      // 7. EVENT LISTENERS
+      // ============================================================
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        const isDarkNow = document.documentElement.classList.contains('dark');
+        state.darkMode = !isDarkNow;
+        saveState();
+        applyTheme();
+      });
+
+      document.getElementById('wakeLockBtn').addEventListener('click', toggleWakeLock);
+
+      // Escalador por huevos
+      function updateEggs(newCount) {
+        const clamped = Math.min(12, Math.max(1, parseInt(newCount, 10) || 5));
+        state.eggs = clamped;
+        saveState();
+        renderControls();
+        renderIngredients();
+        renderSteps();
+      }
+
+      document.getElementById('eggMinusBtn').addEventListener('click', () => {
+        updateEggs(state.eggs - 1);
+      });
+
+      document.getElementById('eggPlusBtn').addEventListener('click', () => {
+        updateEggs(state.eggs + 1);
+      });
+
+      document.getElementById('eggRange').addEventListener('input', (e) => {
+        updateEggs(e.target.value);
+      });
+
+      // Sustituciones
+      document.querySelectorAll('.fat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.fat = btn.dataset.fat;
+          saveState();
+          renderControls();
+          renderIngredients();
+          renderSteps();
+        });
+      });
+
+      document.querySelectorAll('.liquid-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.liquid = btn.dataset.liquid;
+          saveState();
+          renderControls();
+          renderIngredients();
+          renderSteps();
+        });
+      });
+
+      // Pasos
+      document.getElementById('viewFocusBtn').addEventListener('click', () => {
+        state.stepView = 'focus';
+        saveState();
+        renderSteps();
+      });
+
+      document.getElementById('viewListBtn').addEventListener('click', () => {
+        state.stepView = 'list';
+        saveState();
+        renderSteps();
+      });
+
+      document.getElementById('focusCompleteToggle').addEventListener('click', () => {
+        const idx = state.activeStep;
+        state.completedSteps[idx] = !state.completedSteps[idx];
+        saveState();
+        renderSteps();
+      });
+
+      document.getElementById('prevStepBtn').addEventListener('click', () => {
+        if (state.activeStep > 0) {
+          state.activeStep--;
+          saveState();
+          renderSteps();
+        }
+      });
+
+      document.getElementById('nextStepBtn').addEventListener('click', () => {
+        const total = getSteps().length;
+        if (state.activeStep < total - 1) {
+          state.activeStep++;
+          saveState();
+          renderSteps();
+        }
+      });
+
+      // Temporizador
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pauseTimer();
+          state.timerPresetMin = parseInt(btn.dataset.minutes, 10);
+          state.timerRemainingSec = state.timerPresetMin * 60;
+          saveState();
+          renderTimer();
+        });
+      });
+
+      document.getElementById('timerStartPauseBtn').addEventListener('click', toggleTimer);
+
+      document.getElementById('timerResetBtn').addEventListener('click', () => {
+        pauseTimer();
+        state.timerRemainingSec = state.timerPresetMin * 60;
+        saveState();
+        renderTimer();
+      });
+
+      document.getElementById('closeAlarmBtn').addEventListener('click', () => {
+        document.getElementById('alarmModal').classList.add('hidden');
+        document.getElementById('alarmModal').classList.remove('flex');
+      });
+
+      // Modal Reiniciar preparación
+      const confirmModal = document.getElementById('confirmModal');
+      document.getElementById('resetAllBtn').addEventListener('click', () => {
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      });
+
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      });
+
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        pauseTimer();
+        const savedTheme = state.darkMode;
+        state = { ...defaultState, darkMode: savedTheme };
+        saveState();
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        renderControls();
+        renderIngredients();
+        renderSteps();
+        renderTimer();
+        showToast('Preparación reiniciada.');
+      });
+
+      // Inicialización
+      applyTheme();
+      renderControls();
+      renderIngredients();
+      renderSteps();
+      renderTimer();
+    })();
+  </script>
+</body>
+</html>

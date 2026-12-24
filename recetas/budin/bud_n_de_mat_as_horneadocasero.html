@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Budín de Matías — Guía Interactiva @horneadocasero</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuentes obligatorias: Fraunces (600) y Plus Jakarta Sans (400, 500, 600, 700) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['Fraunces', 'Georgia', 'serif'],
+          },
+          colors: {
+            harina: {
+              50: '#FFFDF9',
+              100: '#FAF5EE', // Fondo principal obligatorio
+              200: '#F1E7D8',
+              300: '#E2D1B8',
+            },
+            caramelo: {
+              400: '#D97706',
+              500: '#B45309', // Color primario obligatorio
+              600: '#92400E',
+            },
+            cacao: {
+              500: '#6E5A4B',
+              700: '#47382D',
+              800: '#33281F',
+              900: '#292018', // Color secundario/texto obligatorio
+              950: '#1A130E',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Reglas estrictas mobile-first sin desbordamiento horizontal */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    /* Botones táctiles cómodos (>= 44px) */
+    .touch-target {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    /* Transiciones y sombras suaves */
+    .soft-card {
+      box-shadow: 0 8px 28px -8px rgba(41, 32, 24, 0.08);
+    }
+    .dark .soft-card {
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.45);
+    }
+    .step-fade {
+      animation: fadeIn 0.28s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .timer-ring-circle {
+      transition: stroke-dashoffset 0.5s linear;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    /* Estilos limpios para impresión */
+    @media print {
+      header, .no-print, #timerSection, #confirmModal, #toast {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #292018 !important;
+      }
+      .soft-card {
+        box-shadow: none !important;
+        border: 1px solid #E2D1B8 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-harina-100 text-cacao-900 dark:bg-cacao-950 dark:text-harina-100 font-sans antialiased transition-colors duration-300 min-h-screen flex flex-col">
+
+  <!-- Barra superior fija -->
+  <header class="sticky top-0 z-30 bg-harina-50/90 dark:bg-cacao-900/90 backdrop-blur-md border-b border-harina-200 dark:border-cacao-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-caramelo-500/15 text-caramelo-500 dark:text-caramelo-400 shrink-0" aria-hidden="true">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0-3c1.1 0 2 .9 2 2m-2-2c-1.1 0-2 .9-2 2M4 11h16v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8zm0 0c0-1.66 1.34-3 3-3h10c1.66 0 3 1.34 3 3M4 15c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 2-1 2.5 0" />
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <span class="font-serif font-semibold text-base sm:text-lg block truncate leading-tight">Budín de Matías</span>
+          <span class="text-[11px] font-medium text-caramelo-500 dark:text-caramelo-400 block leading-tight">@horneadocasero</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Botón Wake Lock (Pantalla activa) -->
+        <button
+          id="wakeLockBtn"
+          type="button"
+          class="touch-target inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-harina-100 dark:bg-cacao-800 hover:bg-harina-200 dark:hover:bg-cacao-700 text-cacao-900 dark:text-harina-100 transition-colors"
+          title="Mantener la pantalla encendida mientras cocinas"
+          aria-pressed="false"
+        >
+          <svg id="wakeLockIcon" class="w-4 h-4 text-cacao-500 dark:text-harina-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <span class="hidden sm:inline" id="wakeLockText">Pantalla activa</span>
+        </button>
+
+        <!-- Botón Modo Claro / Oscuro -->
+        <button
+          id="themeToggle"
+          type="button"
+          class="touch-target inline-flex items-center justify-center w-11 h-11 rounded-xl bg-harina-100 dark:bg-cacao-800 hover:bg-harina-200 dark:hover:bg-cacao-700 transition-colors"
+          aria-label="Cambiar modo claro u oscuro"
+          title="Cambiar tema"
+        >
+          <svg class="w-4 h-4 hidden dark:block text-caramelo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden text-cacao-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 flex-1 space-y-6 sm:space-y-8">
+
+    <!-- Encabezado Editorial -->
+    <section class="soft-card rounded-3xl bg-harina-50 dark:bg-cacao-900 p-6 sm:p-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div class="space-y-3 max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-caramelo-500/15 text-caramelo-500 dark:text-caramelo-400">
+            Receta Casera Tradicional • @horneadocasero
+          </span>
+          <h1 class="font-serif text-3xl sm:text-5xl font-semibold leading-tight text-cacao-900 dark:text-harina-50">
+            Budín de Matías
+          </h1>
+          <p class="text-sm sm:text-base text-cacao-700 dark:text-harina-200 leading-relaxed">
+            Un bizcocho esponjoso y aromático con glaseado cítrico de naranja. Escala las cantidades según los huevos que tengas y prepáralo paso a paso sin complicaciones.
+          </p>
+        </div>
+
+        <!-- Resumen rápido -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 shrink-0 w-full md:w-auto">
+          <div class="rounded-2xl bg-harina-100 dark:bg-cacao-800 px-3 py-2.5 text-center">
+            <div class="text-[11px] font-medium text-cacao-500 dark:text-harina-300">Huevos</div>
+            <div id="heroEggsBadge" class="text-sm sm:text-base font-bold text-caramelo-500 dark:text-caramelo-400">3</div>
+          </div>
+          <div class="rounded-2xl bg-harina-100 dark:bg-cacao-800 px-3 py-2.5 text-center">
+            <div class="text-[11px] font-medium text-cacao-500 dark:text-harina-300">Horno</div>
+            <div class="text-sm sm:text-base font-bold text-cacao-900 dark:text-harina-50">180 °C</div>
+          </div>
+          <div class="rounded-2xl bg-harina-100 dark:bg-cacao-800 px-3 py-2.5 text-center">
+            <div class="text-[11px] font-medium text-cacao-500 dark:text-harina-300">Tiempo</div>
+            <div class="text-sm sm:text-base font-bold text-cacao-900 dark:text-harina-50">30–40 m</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Paneles de Control: Escalador por Huevos + Sustitución de Líquido -->
+    <section class="no-print grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+      <!-- Escalador por cantidad de huevos (1 a 10, base = 3) -->
+      <div class="soft-card rounded-3xl bg-harina-50 dark:bg-cacao-900 p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <h2 class="font-serif text-lg sm:text-xl font-semibold">Escalador por huevos</h2>
+            <span id="scaleBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-caramelo-500/15 text-caramelo-500 dark:text-caramelo-400 whitespace-nowrap">
+              3 huevos (Base)
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-cacao-500 dark:text-harina-300">
+            Ajusta de 1 a 10 huevos. Todas las cantidades se redondean a números enteros.
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-3 p-1.5 rounded-2xl bg-harina-100 dark:bg-cacao-800">
+            <button
+              type="button"
+              id="eggMinusBtn"
+              class="touch-target w-12 h-11 rounded-xl text-xl font-bold bg-harina-50 dark:bg-cacao-900 text-cacao-900 dark:text-harina-100 hover:bg-harina-200 dark:hover:bg-cacao-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              aria-label="Disminuir cantidad de huevos"
+            >−</button>
+            <div class="text-center flex-1">
+              <span id="eggCountDisplay" class="text-2xl sm:text-3xl font-bold tabular-nums">3</span>
+              <span id="eggUnitLabel" class="text-sm font-medium text-cacao-500 dark:text-harina-300 ml-1">huevos</span>
+            </div>
+            <button
+              type="button"
+              id="eggPlusBtn"
+              class="touch-target w-12 h-11 rounded-xl text-xl font-bold bg-harina-50 dark:bg-cacao-900 text-cacao-900 dark:text-harina-100 hover:bg-harina-200 dark:hover:bg-cacao-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              aria-label="Aumentar cantidad de huevos"
+            >+</button>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-medium text-cacao-500 dark:text-harina-300 w-4 text-center">1</span>
+            <input
+              id="eggRange"
+              type="range"
+              min="1"
+              max="10"
+              step="1"
+              value="3"
+              class="w-full accent-caramelo-500 cursor-pointer h-2"
+              aria-label="Seleccionar cantidad de huevos entre 1 y 10"
+            />
+            <span class="text-xs font-medium text-cacao-500 dark:text-harina-300 w-5 text-center">10</span>
+          </div>
+
+          <div class="rounded-2xl bg-caramelo-500/10 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <span class="font-semibold text-caramelo-500 dark:text-caramelo-400">Molde sugerido:</span>
+            <span id="panEstimateText" class="font-medium text-cacao-900 dark:text-harina-100 text-right">Budín inglés 24–26 cm o redondo 20 cm</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sustitución interactiva del líquido -->
+      <div class="soft-card rounded-3xl bg-harina-50 dark:bg-cacao-900 p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div>
+          <h2 class="font-serif text-lg sm:text-xl font-semibold mb-1">Sustitución del líquido</h2>
+          <p class="text-xs sm:text-sm text-cacao-500 dark:text-harina-300">
+            Elige entre <strong>Leche</strong> para una miga más tierna o <strong>Jugo de naranja</strong> para intensificar el aroma cítrico. Se actualiza automáticamente en los ingredientes y en el Paso 5.
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <span class="block text-xs font-semibold uppercase tracking-wider text-cacao-500 dark:text-harina-300">
+            Líquido de la masa
+          </span>
+          <div class="grid grid-cols-2 p-1.5 rounded-2xl bg-harina-100 dark:bg-cacao-800 gap-1" role="radiogroup" aria-label="Elegir entre leche o jugo de naranja">
+            <button type="button" data-liquid="milk" class="liquid-btn touch-target py-2.5 px-3 rounded-xl text-sm font-semibold transition-all">
+              Leche
+            </button>
+            <button type="button" data-liquid="juice" class="liquid-btn touch-target py-2.5 px-3 rounded-xl text-sm font-semibold transition-all">
+              Jugo de naranja
+            </button>
+          </div>
+          <p id="liquidTipText" class="text-xs text-cacao-500 dark:text-harina-300">
+            Opción seleccionada: <strong>Leche</strong> (miga suave y esponjosa clásica).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- El Gran Secreto de Sabor (Destacado visualmente) -->
+    <section class="soft-card rounded-3xl bg-caramelo-500/10 dark:bg-caramelo-500/15 border-l-4 border-caramelo-500 p-5 sm:p-6">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-caramelo-500 text-white flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 2a7 7 0 00-4.95 11.95c.63.63 1.05 1.44 1.15 2.32L8.4 18h7.2l.2-1.73c.1-.88.52-1.69 1.15-2.32A7 7 0 0012 2zM9 21h6" />
+          </svg>
+        </div>
+        <div class="space-y-1">
+          <h2 class="font-serif text-lg sm:text-xl font-semibold text-caramelo-600 dark:text-caramelo-400">
+            El Gran Secreto de Sabor
+          </h2>
+          <p class="text-sm sm:text-base text-cacao-900 dark:text-harina-100 leading-relaxed">
+            No agregues la ralladura al final. Amásala junto con el azúcar usando las yemas de tus dedos antes de batir. Esto libera los aceites aromáticos de la cáscara e impregna la masa por completo.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid Principal: Ingredientes (Mise en place) + Preparación + Temporizador -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Columna Izquierda: Checklist de Ingredientes -->
+      <aside class="lg:col-span-5 soft-card rounded-3xl bg-harina-50 dark:bg-cacao-900 p-5 sm:p-6 space-y-5">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-serif text-xl sm:text-2xl font-semibold">Ingredientes</h2>
+            <span id="ingredientsProgressText" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-harina-200 dark:bg-cacao-800 text-cacao-700 dark:text-harina-200">
+              0 / 9 listos
+            </span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-harina-200 dark:bg-cacao-800 overflow-hidden" aria-label="Progreso de mise en place">
+            <div id="ingredientsProgressBar" class="h-full bg-caramelo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p class="text-xs text-cacao-500 dark:text-harina-300">
+            Toca cada ingrediente para marcarlo como listo (<em>mise en place</em>).
+          </p>
+        </div>
+
+        <!-- Masa del Budín -->
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-caramelo-500 dark:text-caramelo-400">
+            Masa del Budín
+          </h3>
+          <ul id="doughIngredientsList" class="space-y-2"></ul>
+        </div>
+
+        <hr class="border-harina-200 dark:border-cacao-800" />
+
+        <!-- Para el Glaseado -->
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-caramelo-500 dark:text-caramelo-400">
+            Para el Glaseado
+          </h3>
+          <ul id="glazeIngredientsList" class="space-y-2"></ul>
+        </div>
+      </aside>
+
+      <!-- Columna Derecha: Preparación + Temporizador -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- Tarjeta de Preparación -->
+        <div class="soft-card rounded-3xl bg-harina-50 dark:bg-cacao-900 p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-serif text-xl sm:text-2xl font-semibold">Preparación</h2>
+              <p id="stepsProgressText" class="text-xs text-cacao-500 dark:text-harina-300">0 de 8 pasos completados</p>
+            </div>
+            <!-- Toggle Paso a paso vs Lista completa -->
+            <div class="no-print inline-flex p-1 rounded-xl bg-harina-100 dark:bg-cacao-800">
+              <button type="button" id="viewFocusBtn" class="touch-target px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Paso a paso</button>
+              <button type="button" id="viewListBtn" class="touch-target px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Lista completa</button>
+            </div>
+          </div>
+
+          <!-- Vista Enfoque (Paso a Paso) -->
+          <div id="focusStepView" class="space-y-4">
+            <div class="rounded-2xl bg-harina-100 dark:bg-cacao-800/80 p-5 sm:p-7 min-h-[210px] flex flex-col justify-between gap-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="focusStepNumber" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-caramelo-500 text-white">
+                  Paso 1 de 8
+                </span>
+                <button type="button" id="focusCompleteToggle" class="touch-target inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors">
+                  <span id="focusCompleteIcon">○</span>
+                  <span id="focusCompleteText">Marcar listo</span>
+                </button>
+              </div>
+
+              <div class="step-fade space-y-1.5" id="focusStepContent">
+                <h3 id="focusStepTitle" class="font-serif text-xl sm:text-2xl font-semibold text-cacao-900 dark:text-harina-50"></h3>
+                <p id="focusStepText" class="text-base sm:text-lg leading-relaxed text-cacao-700 dark:text-harina-200"></p>
+              </div>
+
+              <div id="focusStepDots" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <button type="button" id="prevStepBtn" class="touch-target flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-sm font-semibold bg-harina-100 dark:bg-cacao-800 hover:bg-harina-200 dark:hover:bg-cacao-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                ← Anterior
+              </button>
+              <button type="button" id="nextStepBtn" class="touch-target flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-sm font-semibold bg-caramelo-500 hover:bg-caramelo-600 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                Siguiente →
+              </button>
+            </div>
+          </div>
+
+          <!-- Vista Lista Completa -->
+          <div id="listStepView" class="hidden">
+            <ol id="stepsList" class="space-y-3"></ol>
+          </div>
+        </div>
+
+        <!-- Temporizador de Horno (Alarma Casio 2048 Hz) -->
+        <div id="timerSection" class="soft-card rounded-3xl bg-harina-50 dark:bg-cacao-900 p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row items-center gap-6">
+            <!-- Anillo visual -->
+            <div class="relative w-36 h-36 sm:w-40 sm:h-40 shrink-0 flex items-center justify-center">
+              <svg class="w-full h-full" viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="8" class="text-harina-200 dark:text-cacao-800" />
+                <circle id="timerProgressCircle" cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" class="timer-ring-circle text-caramelo-500" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span id="timerDisplay" class="font-mono text-2xl sm:text-3xl font-bold tracking-tight tabular-nums">40:00</span>
+                <span id="timerStatus" class="text-[11px] font-medium uppercase tracking-wider text-cacao-500 dark:text-harina-300 mt-0.5">180 °C • Listo</span>
+              </div>
+            </div>
+
+            <!-- Controles -->
+            <div class="flex-1 w-full space-y-4 text-center sm:text-left">
+              <div>
+                <h2 class="font-serif text-xl sm:text-2xl font-semibold">Temporizador de horno</h2>
+                <p class="text-xs sm:text-sm text-cacao-500 dark:text-harina-300">
+                  Ajustable de 5 a 60 min (pasos de 5 min) con alarma retro tipo Casio (2048 Hz).
+                </p>
+              </div>
+
+              <!-- Ajuste -5m / preset / +5m -->
+              <div class="flex items-center justify-center sm:justify-start gap-2">
+                <button type="button" id="timerMinus5Btn" class="touch-target px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-harina-100 dark:bg-cacao-800 hover:bg-harina-200 dark:hover:bg-cacao-700 disabled:opacity-40 transition-colors">
+                  − 5 min
+                </button>
+                <span id="timerPresetLabel" class="px-3 py-2 font-bold text-sm tabular-nums min-w-[4.5rem] text-center">40 min</span>
+                <button type="button" id="timerPlus5Btn" class="touch-target px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-harina-100 dark:bg-cacao-800 hover:bg-harina-200 dark:hover:bg-cacao-700 disabled:opacity-40 transition-colors">
+                  + 5 min
+                </button>
+              </div>
+
+              <!-- Botones principales -->
+              <div class="flex flex-wrap justify-center sm:justify-start gap-2.5">
+                <button type="button" id="timerStartPauseBtn" class="touch-target px-5 py-2.5 rounded-xl text-sm font-semibold bg-caramelo-500 hover:bg-caramelo-600 text-white transition-colors">
+                  Iniciar horno
+                </button>
+                <button type="button" id="timerResetBtn" class="touch-target px-4 py-2.5 rounded-xl text-sm font-semibold bg-harina-100 dark:bg-cacao-800 hover:bg-harina-200 dark:hover:bg-cacao-700 transition-colors">
+                  Reiniciar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra de acciones inferiores: Copiar, Imprimir, Reiniciar -->
+    <footer class="no-print flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 pb-2 border-t border-harina-200 dark:border-cacao-800">
+      <p class="text-xs text-cacao-500 dark:text-harina-300 text-center sm:text-left">
+        Tu progreso se guarda automáticamente en este dispositivo.
+      </p>
+      <div class="flex flex-wrap justify-center gap-2">
+        <button id="copyRecipeBtn" type="button" class="touch-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-harina-50 dark:bg-cacao-900 hover:bg-harina-200 dark:hover:bg-cacao-800 text-cacao-900 dark:text-harina-100 soft-card transition-colors">
+          <svg class="w-4 h-4 text-caramelo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          Copiar Receta
+        </button>
+        <button id="printRecipeBtn" type="button" class="touch-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-harina-50 dark:bg-cacao-900 hover:bg-harina-200 dark:hover:bg-cacao-800 text-cacao-900 dark:text-harina-100 soft-card transition-colors">
+          <svg class="w-4 h-4 text-caramelo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          Imprimir
+        </button>
+        <button id="resetAllBtn" type="button" class="touch-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors">
+          Reiniciar todo
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Toast de notificación -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="px-4 py-2.5 rounded-2xl bg-cacao-900 dark:bg-harina-50 text-harina-50 dark:text-cacao-900 text-xs sm:text-sm font-medium shadow-lg">
+      <span id="toastMessage"></span>
+    </div>
+  </div>
+
+  <!-- Modal de confirmación para reiniciar (sin confirm()) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-cacao-950/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="w-full max-w-sm rounded-3xl bg-harina-50 dark:bg-cacao-900 p-6 shadow-xl space-y-4">
+      <h3 id="confirmTitle" class="font-serif text-xl font-semibold">¿Reiniciar preparación?</h3>
+      <p class="text-sm text-cacao-700 dark:text-harina-200">
+        Se desmarcarán todos los ingredientes, los pasos completados y se reiniciará el temporizador a 40 minutos.
+      </p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="cancelResetBtn" type="button" class="touch-target px-4 py-2 rounded-xl text-sm font-semibold bg-harina-100 dark:bg-cacao-800 hover:bg-harina-200 dark:hover:bg-cacao-700 transition-colors">
+          Cancelar
+        </button>
+        <button id="confirmResetBtn" type="button" class="touch-target px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white transition-colors">
+          Sí, reiniciar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ============================================================
+      // 1. ESTADO Y CONSTANTES
+      // ============================================================
+      const STORAGE_KEY = 'budin_de_matias_horneadocasero_v1';
+      const BASE_EGGS = 3;
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 52;
+
+      const defaultState = {
+        eggs: 3,
+        liquid: 'milk', // 'milk' | 'juice'
+        checkedIngredients: {},
+        completedSteps: {},
+        activeStep: 0,
+        stepView: 'focus', // 'focus' | 'list'
+        timerPresetMin: 40,
+        timerRemainingSec: 40 * 60,
+        darkMode: null,
+      };
+
+      let state = loadState();
+      let timerInterval = null;
+      let isTimerRunning = false;
+      let wakeLockSentinel = null;
+      let toastTimeout = null;
+
+      // ============================================================
+      // 2. SONIDO RETRO TIPO CASIO (ONDA CUADRADA 2048 Hz)
+      // ============================================================
+      class CasioSound {
+        constructor() {
+          this.audioCtx = null;
+          this.alarmInterval = null;
+          this.freq = 2048;
+          this.repeatCount = 0;
+          this.maxRepeats = 1000;
+        }
+        initAudio() {
+          try {
+            if (!this.audioCtx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) this.audioCtx = new AudioCtx();
+            }
+            if (this.audioCtx && this.audioCtx.state === 'suspended') {
+              this.audioCtx.resume();
+            }
+          } catch (err) {
+            console.warn('Web Audio API no disponible:', err);
+          }
+        }
+        playPulse(startTime, duration) {
+          if (!this.audioCtx) return;
+          const osc = this.audioCtx.createOscillator();
+          const gain = this.audioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(this.freq, startTime);
+          gain.gain.setValueAtTime(0.15, startTime);
+          gain.gain.setValueAtTime(0, startTime + duration);
+          osc.connect(gain);
+          gain.connect(this.audioCtx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + duration);
+        }
+        beep() {
+          this.initAudio();
+          if (!this.audioCtx) return;
+          const now = this.audioCtx.currentTime;
+          this.playPulse(now, 0.05);
+          this.playPulse(now + 0.12, 0.05);
+        }
+        startAlarm() {
+          this.initAudio();
+          if (this.alarmInterval) return;
+          this.repeatCount = 0;
+          this.beep();
+          this.repeatCount++;
+          this.alarmInterval = setInterval(() => {
+            if (this.repeatCount >= this.maxRepeats) {
+              this.stopAlarm();
+              return;
+            }
+            this.beep();
+            this.repeatCount++;
+          }, 1000);
+        }
+        stopAlarm() {
+          if (this.alarmInterval) {
+            clearInterval(this.alarmInterval);
+            this.alarmInterval = null;
+          }
+          this.repeatCount = 0;
+        }
+        isRinging() {
+          return this.alarmInterval !== null;
+        }
+      }
+
+      const casioAlarm = new CasioSound();
+
+      // ============================================================
+      // 3. UTILIDADES
+      // ============================================================
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultState };
+          return { ...defaultState, ...JSON.parse(raw) };
+        } catch {
+          return { ...defaultState };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Error guardando en localStorage:', err);
+        }
+      }
+
+      function roundInt(value, min = 0) {
+        return Math.max(min, Math.round(value));
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastMessage').textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2800);
+      }
+
+      function getPanEstimate(eggs) {
+        if (eggs === 1) return 'Mini budín 12–14 cm (~3 porciones)';
+        if (eggs === 2) return 'Budín inglés 18–20 cm (~6 porciones)';
+        if (eggs === 3) return 'Budín inglés 24–26 cm o redondo 20 cm (~10 porciones)';
+        if (eggs <= 5) return 'Budín grande 28–30 cm o redondo 22–24 cm (~14 porciones)';
+        if (eggs <= 7) return '2 budines medianos o redondo 26 cm (~20 porciones)';
+        return '2 budines grandes o 2 moldes de 24 cm (~28 porciones)';
+      }
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      // ============================================================
+      // 4. DATOS ESCALADOS DINÁMICAMENTE
+      // ============================================================
+      function getScaledNumbers() {
+        const factor = state.eggs / BASE_EGGS;
+        return {
+          eggs: state.eggs,
+          sugar: roundInt(200 * factor, 1),
+          flour: roundInt(230 * factor, 1),
+          butter: roundInt(125 * factor, 1),
+          bakingPowder: roundInt(10 * factor, 1),
+          liquid: roundInt(50 * factor, 1),
+          orangeZest: roundInt(2 * factor, 1),
+          glazeSugar: roundInt(200 * factor, 1),
+          glazeOrange: roundInt(1 * factor, 1),
+        };
+      }
+
+      function getIngredients() {
+        const n = getScaledNumbers();
+        const isJuice = state.liquid === 'juice';
+        return {
+          dough: [
+            { id: 'eggs', name: n.eggs === 1 ? 'Huevo' : 'Huevos', note: 'escala base', qty: `${n.eggs}` },
+            { id: 'sugar', name: 'Azúcar', note: 'para aromatizar', qty: `${n.sugar} g` },
+            { id: 'flour', name: 'Harina de trigo', note: 'para tamizar', qty: `${n.flour} g` },
+            { id: 'butter', name: 'Mantequilla', note: 'a temperatura ambiente', qty: `${n.butter} g` },
+            { id: 'bakingPowder', name: 'Polvo de hornear (P.H.)', note: '', qty: `${n.bakingPowder} g` },
+            {
+              id: 'liquid',
+              name: isJuice ? 'Jugo de naranja' : 'Leche',
+              note: isJuice ? 'opción cítrica seleccionada' : 'opción clásica seleccionada',
+              qty: `${n.liquid} ml`,
+            },
+            {
+              id: 'zest',
+              name: 'Ralladura de naranja',
+              note: n.orangeZest === 1 ? 'de 1 naranja' : `de ${n.orangeZest} naranjas`,
+              qty: n.orangeZest === 1 ? '1 naranja' : `${n.orangeZest} naranjas`,
+            },
+          ],
+          glaze: [
+            { id: 'glazeSugar', name: 'Azúcar glass (impalpable)', note: '', qty: `${n.glazeSugar} g` },
+            {
+              id: 'glazeOrange',
+              name: 'Jugo de naranja',
+              note: n.glazeOrange === 1 ? 'de 1 naranja' : `de ${n.glazeOrange} naranjas`,
+              qty: n.glazeOrange === 1 ? '1 naranja' : `${n.glazeOrange} naranjas`,
+            },
+          ],
+        };
+      }
+
+      function getSteps() {
+        const n = getScaledNumbers();
+        const liquidName = state.liquid === 'juice' ? 'jugo de naranja' : 'leche';
+        const eggWord = n.eggs === 1 ? '1 huevo' : `${n.eggs} huevos`;
+        const zestWord = n.orangeZest === 1 ? '1 naranja' : `${n.orangeZest} naranjas`;
+
+        return [
+          {
+            title: 'Aromatizar el Azúcar',
+            text: `Coloca los ${n.sugar} g de azúcar en un tazón junto con la ralladura de ${zestWord}. Frota activamente con las yemas de tus dedos durante 1 minuto hasta que el azúcar quede de un color ligeramente anaranjado y muy aromático.`,
+          },
+          {
+            title: 'Cremar la Mantequilla',
+            text: `Agrega los ${n.butter} g de mantequilla a temperatura ambiente sobre el azúcar aromatizado. Bate a velocidad media-alta hasta lograr una crema pálida, suave y untuosa.`,
+          },
+          {
+            title: 'Incorporar los Huevos',
+            text: `Añade los ${eggWord} uno a uno, batiendo bien después de agregar cada uno. Asegúrate de que se integren completamente antes de incorporar el siguiente.`,
+          },
+          {
+            title: 'Tamizar Secos',
+            text: `Cierne con un colador fino o tamiz los ${n.flour} g de harina junto con los ${n.bakingPowder} g de polvo de hornear (P.H.) para evitar grumos y airear la mezcla.`,
+          },
+          {
+            title: 'Intercalar Harina y Líquido',
+            text: `Incorpora alternadamente los ingredientes secos con los ${n.liquid} ml de ${liquidName}. Empieza agregando un tercio de harina, luego la mitad del líquido, y repite terminando siempre con la harina.`,
+          },
+          {
+            title: 'Mezclar sin Sobrebatir',
+            text: 'Integra a velocidad mínima o con espátula de goma con movimientos envolventes. No sobrebatas la mezcla; solo integra hasta que no veas rastro de harina seca.',
+          },
+          {
+            title: 'Horneado',
+            text: 'Vierte la mezcla en un molde previamente engrasado y enharinado. Hornea a 180°C (350°F) durante 30 a 40 minutos, o hasta que al insertar un palillo en el centro salga completamente limpio.',
+          },
+          {
+            title: 'Desmoldado y Enfriado',
+            text: 'El budín se retira del molde después de 10 minutos de salir del horno. Se ubica sobre una rejilla para evitar que se humedezca.',
+          },
+        ];
+      }
+
+      // ============================================================
+      // 5. RENDERIZADO
+      // ============================================================
+      function applyTheme() {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const useDark = state.darkMode !== null ? state.darkMode : prefersDark;
+        document.documentElement.classList.toggle('dark', useDark);
+      }
+
+      function renderControls() {
+        const eggs = state.eggs;
+        document.getElementById('heroEggsBadge').textContent = `${eggs}`;
+        document.getElementById('eggCountDisplay').textContent = `${eggs}`;
+        document.getElementById('eggUnitLabel').textContent = eggs === 1 ? 'huevo' : 'huevos';
+        document.getElementById('scaleBadge').textContent =
+          eggs === BASE_EGGS ? '3 huevos (Base)' : `${eggs} ${eggs === 1 ? 'huevo' : 'huevos'}`;
+        document.getElementById('eggRange').value = eggs;
+        document.getElementById('eggMinusBtn').disabled = eggs <= 1;
+        document.getElementById('eggPlusBtn').disabled = eggs >= 10;
+        document.getElementById('panEstimateText').textContent = getPanEstimate(eggs);
+
+        document.querySelectorAll('.liquid-btn').forEach((btn) => {
+          const active = btn.dataset.liquid === state.liquid;
+          btn.className = active
+            ? 'liquid-btn touch-target py-2.5 px-3 rounded-xl text-sm font-semibold bg-harina-50 dark:bg-cacao-900 text-caramelo-500 dark:text-caramelo-400 shadow-sm transition-all'
+            : 'liquid-btn touch-target py-2.5 px-3 rounded-xl text-sm font-semibold text-cacao-500 dark:text-harina-300 hover:text-cacao-900 dark:hover:text-harina-100 transition-all';
+        });
+
+        const tipEl = document.getElementById('liquidTipText');
+        tipEl.innerHTML =
+          state.liquid === 'juice'
+            ? 'Opción seleccionada: <strong>Jugo de naranja</strong> (sabor cítrico más intenso).'
+            : 'Opción seleccionada: <strong>Leche</strong> (miga suave y esponjosa clásica).';
+      }
+
+      function buildIngredientItem(item) {
+        const isChecked = !!state.checkedIngredients[item.id];
+        const li = document.createElement('li');
+        const label = document.createElement('label');
+        label.className = `flex items-center gap-3 p-3 rounded-2xl cursor-pointer transition-all select-none ${
+          isChecked
+            ? 'bg-harina-100/70 dark:bg-cacao-800/40 opacity-70'
+            : 'bg-harina-100 dark:bg-cacao-800/80 hover:bg-harina-200/70 dark:hover:bg-cacao-800'
+        }`;
+        label.innerHTML = `
+          <input type="checkbox" class="sr-only" ${isChecked ? 'checked' : ''} />
+          <span class="w-6 h-6 rounded-lg shrink-0 flex items-center justify-center border-2 transition-colors ${
+            isChecked
+              ? 'bg-caramelo-500 border-caramelo-500 text-white'
+              : 'border-harina-300 dark:border-cacao-700 bg-harina-50 dark:bg-cacao-900'
+          }">
+            ${isChecked ? '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+          </span>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm sm:text-base font-medium ${isChecked ? 'line-through text-cacao-500 dark:text-harina-300/60' : ''}">${item.name}</div>
+            ${item.note ? `<div class="text-xs text-cacao-500 dark:text-harina-300/80">${item.note}</div>` : ''}
+          </div>
+          <span class="shrink-0 font-bold text-sm sm:text-base tabular-nums ${isChecked ? 'line-through text-cacao-500/60' : 'text-caramelo-500 dark:text-caramelo-400'}">
+            ${item.qty}
+          </span>
+        `;
+        label.querySelector('input').addEventListener('change', (e) => {
+          state.checkedIngredients[item.id] = e.target.checked;
+          saveState();
+          renderIngredients();
+        });
+        li.appendChild(label);
+        return li;
+      }
+
+      function renderIngredients() {
+        const { dough, glaze } = getIngredients();
+        const doughList = document.getElementById('doughIngredientsList');
+        const glazeList = document.getElementById('glazeIngredientsList');
+        doughList.innerHTML = '';
+        glazeList.innerHTML = '';
+
+        dough.forEach((item) => doughList.appendChild(buildIngredientItem(item)));
+        glaze.forEach((item) => glazeList.appendChild(buildIngredientItem(item)));
+
+        const all = [...dough, ...glaze];
+        const checked = all.filter((i) => !!state.checkedIngredients[i.id]).length;
+        const pct = Math.round((checked / all.length) * 100);
+        document.getElementById('ingredientsProgressText').textContent = `${checked} / ${all.length} listos`;
+        document.getElementById('ingredientsProgressBar').style.width = `${pct}%`;
+      }
+
+      function renderSteps() {
+        const steps = getSteps();
+        const total = steps.length;
+        if (state.activeStep >= total) state.activeStep = total - 1;
+        if (state.activeStep < 0) state.activeStep = 0;
+
+        const completedCount = steps.filter((_, i) => !!state.completedSteps[i]).length;
+        document.getElementById('stepsProgressText').textContent = `${completedCount} de ${total} pasos completados`;
+
+        const isFocus = state.stepView === 'focus';
+        document.getElementById('focusStepView').classList.toggle('hidden', !isFocus);
+        document.getElementById('listStepView').classList.toggle('hidden', isFocus);
+
+        document.getElementById('viewFocusBtn').className = isFocus
+          ? 'touch-target px-3 py-1.5 rounded-lg text-xs font-semibold bg-harina-50 dark:bg-cacao-900 text-caramelo-500 dark:text-caramelo-400 shadow-sm transition-all'
+          : 'touch-target px-3 py-1.5 rounded-lg text-xs font-semibold text-cacao-500 dark:text-harina-300 transition-all';
+        document.getElementById('viewListBtn').className = !isFocus
+          ? 'touch-target px-3 py-1.5 rounded-lg text-xs font-semibold bg-harina-50 dark:bg-cacao-900 text-caramelo-500 dark:text-caramelo-400 shadow-sm transition-all'
+          : 'touch-target px-3 py-1.5 rounded-lg text-xs font-semibold text-cacao-500 dark:text-harina-300 transition-all';
+
+        // Vista enfoque
+        const idx = state.activeStep;
+        const done = !!state.completedSteps[idx];
+        document.getElementById('focusStepNumber').textContent = `Paso ${idx + 1} de ${total}`;
+        const content = document.getElementById('focusStepContent');
+        content.classList.remove('step-fade');
+        void content.offsetWidth;
+        content.classList.add('step-fade');
+        document.getElementById('focusStepTitle').textContent = steps[idx].title;
+        document.getElementById('focusStepText').textContent = steps[idx].text;
+
+        const toggleBtn = document.getElementById('focusCompleteToggle');
+        if (done) {
+          toggleBtn.className = 'touch-target inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white transition-colors';
+          document.getElementById('focusCompleteIcon').textContent = '✓';
+          document.getElementById('focusCompleteText').textContent = 'Completado';
+        } else {
+          toggleBtn.className = 'touch-target inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-harina-50 dark:bg-cacao-900 text-cacao-900 dark:text-harina-100 transition-colors';
+          document.getElementById('focusCompleteIcon').textContent = '○';
+          document.getElementById('focusCompleteText').textContent = 'Marcar listo';
+        }
+
+        const dots = document.getElementById('focusStepDots');
+        dots.innerHTML = '';
+        steps.forEach((_, i) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.ariaLabel = `Ir al paso ${i + 1}`;
+          dot.className = `h-2 rounded-full transition-all ${
+            i === idx
+              ? 'w-7 bg-caramelo-500'
+              : state.completedSteps[i]
+              ? 'w-2.5 bg-emerald-500'
+              : 'w-2.5 bg-harina-300 dark:bg-cacao-700'
+          }`;
+          dot.addEventListener('click', () => {
+            state.activeStep = i;
+            saveState();
+            renderSteps();
+          });
+          dots.appendChild(dot);
+        });
+
+        document.getElementById('prevStepBtn').disabled = idx === 0;
+        document.getElementById('nextStepBtn').disabled = idx === total - 1;
+
+        // Vista lista completa
+        const listEl = document.getElementById('stepsList');
+        listEl.innerHTML = '';
+        steps.forEach((step, i) => {
+          const stepDone = !!state.completedSteps[i];
+          const li = document.createElement('li');
+          li.className = `flex items-start gap-3.5 p-4 rounded-2xl cursor-pointer transition-all ${
+            stepDone
+              ? 'bg-harina-100/70 dark:bg-cacao-800/40 opacity-70'
+              : 'bg-harina-100 dark:bg-cacao-800/80 hover:bg-harina-200/70 dark:hover:bg-cacao-800'
+          }`;
+          li.innerHTML = `
+            <span class="w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-xs font-bold mt-0.5 ${
+              stepDone ? 'bg-emerald-600 text-white' : 'bg-caramelo-500/15 text-caramelo-500 dark:text-caramelo-400'
+            }">${stepDone ? '✓' : i + 1}</span>
+            <div class="space-y-0.5">
+              <h3 class="font-serif font-semibold text-base ${stepDone ? 'line-through' : ''}">${step.title}</h3>
+              <p class="text-sm leading-relaxed text-cacao-700 dark:text-harina-200 ${stepDone ? 'line-through' : ''}">${step.text}</p>
+            </div>
+          `;
+          li.addEventListener('click', () => {
+            state.completedSteps[i] = !state.completedSteps[i];
+            saveState();
+            renderSteps();
+          });
+          listEl.appendChild(li);
+        });
+      }
+
+      function renderTimer() {
+        const totalSec = state.timerPresetMin * 60;
+        const remaining = Math.max(0, state.timerRemainingSec);
+        document.getElementById('timerDisplay').textContent = formatTime(remaining);
+        document.getElementById('timerPresetLabel').textContent = `${state.timerPresetMin} min`;
+
+        const circle = document.getElementById('timerProgressCircle');
+        circle.style.strokeDasharray = `${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`;
+        const ratio = totalSec > 0 ? remaining / totalSec : 0;
+        circle.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - ratio);
+
+        const statusEl = document.getElementById('timerStatus');
+        const startBtn = document.getElementById('timerStartPauseBtn');
+        const locked = isTimerRunning || casioAlarm.isRinging();
+        document.getElementById('timerMinus5Btn').disabled = locked || state.timerPresetMin <= 5;
+        document.getElementById('timerPlus5Btn').disabled = locked || state.timerPresetMin >= 60;
+
+        if (casioAlarm.isRinging()) {
+          statusEl.textContent = '¡LISTO! ALARMA';
+          startBtn.textContent = 'Detener Alarma';
+          startBtn.className = 'touch-target px-5 py-2.5 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white animate-pulse transition-colors';
+        } else if (isTimerRunning) {
+          statusEl.textContent = '180 °C • Horneando';
+          startBtn.textContent = 'Pausar';
+          startBtn.className = 'touch-target px-5 py-2.5 rounded-xl text-sm font-semibold bg-cacao-900 dark:bg-harina-100 text-harina-50 dark:text-cacao-900 transition-colors';
+        } else {
+          statusEl.textContent = remaining < totalSec && remaining > 0 ? '180 °C • En pausa' : '180 °C • Listo';
+          startBtn.textContent = remaining < totalSec && remaining > 0 ? 'Reanudar' : 'Iniciar horno';
+          startBtn.className = 'touch-target px-5 py-2.5 rounded-xl text-sm font-semibold bg-caramelo-500 hover:bg-caramelo-600 text-white transition-colors';
+        }
+      }
+
+      // ============================================================
+      // 6. ACCIONES DE TEMPORIZADOR, WAKE LOCK Y COPIAR
+      // ============================================================
+      function pauseTimer() {
+        isTimerRunning = false;
+        clearInterval(timerInterval);
+        timerInterval = null;
+        renderTimer();
+      }
+
+      function toggleTimer() {
+        casioAlarm.initAudio();
+        if (casioAlarm.isRinging()) {
+          casioAlarm.stopAlarm();
+          state.timerRemainingSec = state.timerPresetMin * 60;
+          saveState();
+          renderTimer();
+          return;
+        }
+        if (isTimerRunning) {
+          pauseTimer();
+          return;
+        }
+        if (state.timerRemainingSec <= 0) {
+          state.timerRemainingSec = state.timerPresetMin * 60;
+        }
+        isTimerRunning = true;
+        renderTimer();
+        timerInterval = setInterval(() => {
+          if (state.timerRemainingSec > 0) {
+            state.timerRemainingSec--;
+            saveState();
+            renderTimer();
+          } else {
+            pauseTimer();
+            casioAlarm.startAlarm();
+            renderTimer();
+          }
+        }, 1000);
+      }
+
+      async function toggleWakeLock() {
+        const btn = document.getElementById('wakeLockBtn');
+        const icon = document.getElementById('wakeLockIcon');
+        const text = document.getElementById('wakeLockText');
+
+        if (!('wakeLock' in navigator)) {
+          showToast('Tu navegador no admite mantener la pantalla activa.');
+          return;
+        }
+
+        if (wakeLockSentinel) {
+          try { await wakeLockSentinel.release(); } catch {}
+          wakeLockSentinel = null;
+          btn.setAttribute('aria-pressed', 'false');
+          icon.classList.remove('text-caramelo-500');
+          text.textContent = 'Pantalla activa';
+          showToast('Bloqueo de pantalla restaurado.');
+          return;
+        }
+
+        try {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          btn.setAttribute('aria-pressed', 'true');
+          icon.classList.add('text-caramelo-500');
+          text.textContent = 'Encendida ✓';
+          showToast('La pantalla permanecerá encendida.');
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+            btn.setAttribute('aria-pressed', 'false');
+            icon.classList.remove('text-caramelo-500');
+            text.textContent = 'Pantalla activa';
+          });
+        } catch {
+          showToast('No se pudo activar la pantalla siempre encendida.');
+        }
+      }
+
+      function copyRecipe() {
+        const n = getScaledNumbers();
+        const liquidName = state.liquid === 'juice' ? 'Jugo de naranja' : 'Leche';
+        const text = `BUDÍN DE MATÍAS (@horneadocasero)
+Escala: ${n.eggs} ${n.eggs === 1 ? 'huevo' : 'huevos'}
+--------------------------
+MASA DEL BUDÍN:
+- Huevos: ${n.eggs}
+- Azúcar: ${n.sugar} g
+- Harina de trigo: ${n.flour} g
+- Mantequilla (temp. ambiente): ${n.butter} g
+- Polvo de hornear (P.H.): ${n.bakingPowder} g
+- ${liquidName}: ${n.liquid} ml
+- Ralladura de naranja: ${n.orangeZest} ${n.orangeZest === 1 ? 'naranja' : 'naranjas'}
+
+GLASEADO:
+- Azúcar glass: ${n.glazeSugar} g
+- Jugo de naranja: ${n.glazeOrange} ${n.glazeOrange === 1 ? 'naranja' : 'naranjas'}
+
+EL GRAN SECRETO DE SABOR:
+No agregues la ralladura al final. Amásala junto con el azúcar usando las yemas de tus dedos antes de batir. Esto libera los aceites aromáticos de la cáscara e impregna la masa por completo.`;
+
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        try {
+          document.execCommand('copy');
+          showToast('¡Receta copiada al portapapeles!');
+        } catch {
+          showToast('No se pudo copiar la receta.');
+        }
+        document.body.removeChild(area);
+      }
+
+      // ============================================================
+      // 7. EVENTOS
+      // ============================================================
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        state.darkMode = !document.documentElement.classList.contains('dark');
+        saveState();
+        applyTheme();
+      });
+
+      document.getElementById('wakeLockBtn').addEventListener('click', toggleWakeLock);
+
+      function updateEggs(val) {
+        state.eggs = Math.min(10, Math.max(1, parseInt(val, 10) || BASE_EGGS));
+        saveState();
+        renderControls();
+        renderIngredients();
+        renderSteps();
+      }
+      document.getElementById('eggMinusBtn').addEventListener('click', () => updateEggs(state.eggs - 1));
+      document.getElementById('eggPlusBtn').addEventListener('click', () => updateEggs(state.eggs + 1));
+      document.getElementById('eggRange').addEventListener('input', (e) => updateEggs(e.target.value));
+
+      document.querySelectorAll('.liquid-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.liquid = btn.dataset.liquid;
+          saveState();
+          renderControls();
+          renderIngredients();
+          renderSteps();
+        });
+      });
+
+      document.getElementById('viewFocusBtn').addEventListener('click', () => {
+        state.stepView = 'focus';
+        saveState();
+        renderSteps();
+      });
+      document.getElementById('viewListBtn').addEventListener('click', () => {
+        state.stepView = 'list';
+        saveState();
+        renderSteps();
+      });
+      document.getElementById('focusCompleteToggle').addEventListener('click', () => {
+        state.completedSteps[state.activeStep] = !state.completedSteps[state.activeStep];
+        saveState();
+        renderSteps();
+      });
+      document.getElementById('prevStepBtn').addEventListener('click', () => {
+        if (state.activeStep > 0) {
+          state.activeStep--;
+          saveState();
+          renderSteps();
+        }
+      });
+      document.getElementById('nextStepBtn').addEventListener('click', () => {
+        if (state.activeStep < getSteps().length - 1) {
+          state.activeStep++;
+          saveState();
+          renderSteps();
+        }
+      });
+
+      document.getElementById('timerMinus5Btn').addEventListener('click', () => {
+        if (isTimerRunning || casioAlarm.isRinging()) return;
+        state.timerPresetMin = Math.max(5, state.timerPresetMin - 5);
+        state.timerRemainingSec = state.timerPresetMin * 60;
+        saveState();
+        renderTimer();
+      });
+      document.getElementById('timerPlus5Btn').addEventListener('click', () => {
+        if (isTimerRunning || casioAlarm.isRinging()) return;
+        state.timerPresetMin = Math.min(60, state.timerPresetMin + 5);
+        state.timerRemainingSec = state.timerPresetMin * 60;
+        saveState();
+        renderTimer();
+      });
+      document.getElementById('timerStartPauseBtn').addEventListener('click', toggleTimer);
+      document.getElementById('timerResetBtn').addEventListener('click', () => {
+        pauseTimer();
+        casioAlarm.stopAlarm();
+        state.timerRemainingSec = state.timerPresetMin * 60;
+        saveState();
+        renderTimer();
+      });
+
+      document.getElementById('copyRecipeBtn').addEventListener('click', copyRecipe);
+      document.getElementById('printRecipeBtn').addEventListener('click', () => window.print());
+
+      const confirmModal = document.getElementById('confirmModal');
+      document.getElementById('resetAllBtn').addEventListener('click', () => {
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        pauseTimer();
+        casioAlarm.stopAlarm();
+        const savedTheme = state.darkMode;
+        state = { ...defaultState, darkMode: savedTheme };
+        saveState();
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        renderControls();
+        renderIngredients();
+        renderSteps();
+        renderTimer();
+        showToast('Preparación reiniciada.');
+      });
+
+      // Inicialización
+      applyTheme();
+      renderControls();
+      renderIngredients();
+      renderSteps();
+      renderTimer();
+    })();
+  </script>
+</body>
+</html>
